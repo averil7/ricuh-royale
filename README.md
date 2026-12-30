@@ -49,16 +49,33 @@ Buka http://localhost:3000. Teman di WiFi yang sama bisa ikut lewat `http://IP-k
 
 ## Deploy gratis
 
-### Opsi 1: Render.com (paling mudah)
+### Opsi 1: Hugging Face Spaces (gratis, tanpa kartu kredit)
+1. Daftar di [huggingface.co](https://huggingface.co/join) (cukup email).
+2. Buka [huggingface.co/new-space](https://huggingface.co/new-space):
+   - **Space name**: `ricuh-royale`
+   - **Space SDK**: pilih **Docker** → template **Blank**
+   - **Space hardware**: CPU basic (FREE)
+   - Visibility: **Public** (supaya teman bisa main)
+3. Klik **Create Space**, lalu buka tab **Files** → **Add file → Upload files**.
+   Seret semua isi folder proyek (kecuali `node_modules`) termasuk folder `public`, lalu **Commit**.
+   File `README.md` bawaan Space jangan diganti dengan README proyek ini.
+4. Tab **Settings → Variables and secrets → New secret**: nama `ADMIN_CODE`, isi kode rahasiamu.
+5. Tunggu status **Running** (±2–3 menit). Link untuk teman:
+   `https://NAMA-AKUN-ricuh-royale.hf.space` (lebih lega daripada membuka lewat halaman Space).
+
+> Space gratis tidur setelah ±48 jam tanpa pengunjung dan bangun lagi saat dibuka.
+
+### Opsi 2: Render.com
 1. Upload folder ini ke repository GitHub.
 2. Masuk ke [render.com](https://render.com) (gratis) → **New → Blueprint** → pilih repository tadi.
    Render membaca `render.yaml` otomatis.
 3. Isi `ADMIN_CODE` saat diminta → **Apply**.
 4. Selesai. Game bisa dibuka di `https://ricuh-royale-xxxx.onrender.com`.
 
+> Render kadang meminta kartu kredit untuk verifikasi (sering terpicu oleh VPN). Kalau tidak mau, pakai Opsi 1.
 > Paket gratis Render "tidur" setelah 15 menit tanpa pengunjung. Saat dibuka lagi, butuh ±30–60 detik untuk bangun (tulisan "Menghubungkan ke server..." di menu).
 
-### Opsi 2: Hosting lain yang mendukung Node.js + WebSocket
+### Opsi 3: Hosting lain yang mendukung Node.js + WebSocket
 Bisa juga di Koyeb, Fly.io, Railway, VPS, dan lain-lain. Perintahnya:
 - Build: `npm install`
 - Start: `npm start`
