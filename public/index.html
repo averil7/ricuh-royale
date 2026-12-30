@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ff5fa2">
+<meta name="description" content="Ricuh Royale - game party battle royale rintangan untuk 2-15 pemain, langsung di browser.">
+<title>Ricuh Royale</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='14' y='6' width='36' height='54' rx='18' fill='%23ff5fa2'/%3E%3Ccircle cx='26' cy='24' r='6' fill='%23fff'/%3E%3Ccircle cx='38' cy='24' r='6' fill='%23fff'/%3E%3Ccircle cx='26' cy='24' r='3' fill='%23222'/%3E%3Ccircle cx='38' cy='24' r='3' fill='%23222'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="ui">
+  <!-- MENU UTAMA -->
+  <section id="scr-menu" class="screen">
+    <div class="panel menu-panel">
+      <h1 class="logo">Ricuh<span>Royale</span></h1>
+      <p class="tag">Party battle royale rintangan • 2–15 pemain</p>
+      <label class="field">
+        <span>Nama kamu</span>
+        <input id="in-name" maxlength="16" placeholder="Ketik namamu..." autocomplete="off">
+      </label>
+      <button id="btn-quick" class="btn big pink">⚡ Main Cepat</button>
+      <div class="row">
+        <button id="btn-create" class="btn yellow">🏠 Buat Room</button>
+        <button id="btn-custom" class="btn blue">👕 Kostum</button>
+      </div>
+      <div class="row join-row">
+        <input id="in-code" maxlength="4" placeholder="KODE" autocomplete="off">
+        <button id="btn-join" class="btn purple">Gabung</button>
+      </div>
+      <div class="row small-row">
+        <button id="btn-admin" class="btn ghost">🔑 Kode Admin</button>
+        <button id="btn-settings" class="btn ghost">⚙️ Pengaturan</button>
+      </div>
+      <div id="admin-badge" class="admin-badge hidden">★ MODE ADMIN AKTIF</div>
+      <div id="conn" class="conn">Menghubungkan ke server...</div>
+    </div>
+  </section>
+
+  <!-- KUSTOMISASI -->
+  <section id="scr-custom" class="screen hidden">
+    <div class="panel custom-panel">
+      <div class="custom-head">
+        <h2>Kostum</h2>
+        <button id="btn-random" class="btn ghost sm">🎲 Acak</button>
+      </div>
+      <div class="tabs" id="tabs">
+        <button data-tab="color" class="active">Warna</button>
+        <button data-tab="pattern">Pola</button>
+        <button data-tab="eyes">Mata</button>
+        <button data-tab="hat">Topi</button>
+        <button data-tab="extra">Aksesoris</button>
+        <button data-tab="costume" class="tab-admin">Cosplay ★</button>
+      </div>
+      <div id="tab-body" class="tab-body"></div>
+      <button id="btn-custom-done" class="btn big pink">Simpan ✔</button>
+    </div>
+    <div class="drag-hint">⟲ Geser untuk memutar karakter</div>
+  </section>
+
+  <!-- LOBBY ROOM -->
+  <section id="scr-room" class="screen hidden pass">
+    <div class="panel room-panel">
+      <div class="room-code-box">
+        <div>
+          <div class="label" id="room-kind">ROOM PRIVAT</div>
+          <div class="room-code" id="room-code">----</div>
+        </div>
+        <button id="btn-copy" class="btn ghost sm" title="Salin link">🔗 Salin</button>
+      </div>
+      <div class="room-count" id="room-count">1 / 15 pemain</div>
+      <ul class="plist" id="plist"></ul>
+      <div class="room-status" id="room-status"></div>
+      <button id="btn-start" class="btn big pink hidden">▶ Mulai</button>
+      <div class="row">
+        <button id="btn-room-custom" class="btn blue">👕 Kostum</button>
+        <button id="btn-leave" class="btn ghost">🚪 Keluar</button>
+      </div>
+    </div>
+    <button id="btn-room-toggle" class="btn ghost sm room-toggle">☰</button>
+  </section>
+
+  <!-- HUD -->
+  <section id="hud" class="hidden pass">
+    <div class="hud-top">
+      <div class="hud-round" id="hud-round"></div>
+      <div class="hud-timer" id="hud-timer">0:00</div>
+    </div>
+    <div class="hud-count" id="hud-count"></div>
+    <div class="hud-spec hidden" id="hud-spec">
+      <button class="btn ghost sm" id="btn-spec-prev">◀</button>
+      <span id="spec-name">Menonton</span>
+      <button class="btn ghost sm" id="btn-spec-next">▶</button>
+    </div>
+    <div class="feed" id="feed"></div>
+  </section>
+
+  <div id="help" class="help hidden">WASD gerak • Spasi lompat • Shift/Klik dive • Mouse kamera • 1-4 emote</div>
+  <div id="emote-bar" class="emote-bar hidden"></div>
+
+  <!-- BANNER RONDE -->
+  <div id="banner" class="banner hidden">
+    <div class="banner-inner">
+      <div class="b-sub" id="b-sub">RONDE 1/3</div>
+      <div class="b-type" id="b-type">BALAPAN</div>
+      <div class="b-name" id="b-name">Bukit Ricuh</div>
+      <div class="b-desc" id="b-desc"></div>
+    </div>
+  </div>
+  <div id="big" class="big-msg"></div>
+
+  <!-- HASIL -->
+  <div id="results" class="overlay hidden">
+    <div class="card">
+      <h2 id="res-title">LOLOS!</h2>
+      <div class="res-cols">
+        <div><h3>✅ Lolos</h3><ul id="res-q"></ul></div>
+        <div><h3>❌ Tereliminasi</h3><ul id="res-e"></ul></div>
+      </div>
+    </div>
+  </div>
+  <div id="winner" class="overlay hidden">
+    <div class="card win-card">
+      <div class="crown">👑</div>
+      <h2 id="win-title">JUARA!</h2>
+      <div id="win-names" class="win-names"></div>
+      <p class="muted">Kembali ke lobby sebentar lagi...</p>
+    </div>
+    <div id="confetti"></div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-admin" class="overlay hidden">
+    <div class="card modal">
+      <h2>🔑 Kode Admin</h2>
+      <p class="muted">Masukkan kode admin untuk membuka <b>Set Cosplay</b> spesial.</p>
+      <input id="in-admin" type="password" placeholder="Kode admin" autocomplete="off">
+      <div class="row">
+        <button id="btn-admin-ok" class="btn pink">Buka</button>
+        <button class="btn ghost close-modal">Batal</button>
+      </div>
+    </div>
+  </div>
+  <div id="modal-settings" class="overlay hidden">
+    <div class="card modal">
+      <h2>⚙️ Pengaturan</h2>
+      <label class="toggle"><input type="checkbox" id="set-sound"> Suara</label>
+      <label class="toggle"><input type="checkbox" id="set-quality"> Grafis tajam (matikan kalau HP lag)</label>
+      <button class="btn pink close-modal">Tutup</button>
+    </div>
+  </div>
+
+  <!-- KONTROL SENTUH -->
+  <div id="touch" class="hidden">
+    <div id="touch-pad"></div>
+    <div id="joy-base"><div id="joy-knob"></div></div>
+    <button id="btn-dive" class="tbtn dive">DIVE</button>
+    <button id="btn-jump" class="tbtn jump">⤒</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

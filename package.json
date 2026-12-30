@@ -1,0 +1,18 @@
+{
+  "name": "ricuh-royale",
+  "version": "1.0.0",
+  "description": "Game party battle royale rintangan 3D di browser untuk 2-15 pemain",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
